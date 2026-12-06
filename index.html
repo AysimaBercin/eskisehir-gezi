@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fark Eder! · Eskişehir Gezi Haritası</title>
+  <!-- Harita kütüphanesi (Leaflet), ücretsiz ve anahtar istemez -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="logo">Fark Eder! <span>Eskişehir</span></div>
+    <nav>
+      <a href="index.html" class="aktif">Harita</a>
+      <a href="hakkinda.html">Hakkında</a>
+    </nav>
+  </header>
+
+  <p id="durum" class="durum" hidden></p>
+
+  <!-- EN ÜST: Günün mekânı ve en çok oylananlar -->
+  <section class="ust-bolum">
+    <div id="gunun-mekani" class="gunun-mekani"></div>
+    <div id="en-cok-oylanan" class="en-cok-oylanan"></div>
+  </section>
+
+  <!-- GİRİŞ (önsöz) -->
+  <section class="giris">
+    <div class="sohbet">
+      <div class="balon sen">Nereye gitsek?</div>
+      <div class="balon o">Fark etmez, sen seç 🤷</div>
+      <div class="balon sen">Peki şu kafe?</div>
+      <div class="balon o">Ya orası olmasın…</div>
+    </div>
+    <div class="giris-yazi">
+      <h1>Fark etmez mi?<br><span>Bize sorarsan fark eder!</span></h1>
+      <p>Arkadaşına "nereye gidelim?" diye soruyorsun, cevap hep aynı: "Fark etmez." Sonra gidilen yer beğenilmiyor, tanıdık geldi mi? 😄</p>
+      <p>Burası Eskişehir'deki gençlerin birbirine kafe önerdiği yer. Gittiğin kafeyi puanla, iki cümleyle anlat, haritaya ekle. Bir dahaki sefere "fark etmez" yerine buraya bak.</p>
+      <a href="#fark-etmez" class="dugme">Nereye gitsem? 🎲</a>
+      <a href="#oner" class="dugme ikinci">Kafe öner ✍️</a>
+    </div>
+  </section>
+
+  <!-- "FARK ETMEZ" BÖLÜMÜ: sitenin Google Haritalar'dan farkı -->
+  <section id="fark-etmez" class="fark-etmez">
+    <h2>Kararsız mısın? Modunu seç, biz söyleyelim.</h2>
+    <p>Google sana yakındaki her yeri gösterir. Biz sana <b>şu an</b> neye ihtiyacın varsa ona uygun tek bir yer söyleriz.</p>
+    <div id="modlar" class="modlar"></div>
+    <div id="fark-sonuc" class="fark-sonuc" hidden></div>
+  </section>
+
+  <main>
+    <div class="filtre">
+      <label for="tur">Türe göre göster:</label>
+      <select id="tur">
+        <option value="hepsi">Hepsi</option>
+        <option value="kafe">Kafe</option>
+        <option value="restoran">Restoran</option>
+        <option value="gezi">Gezi yeri</option>
+      </select>
+      <div id="etiket-filtre" class="etiket-filtre"></div>
+    </div>
+
+    <div id="harita"></div>
+
+    <h2>Gençlerin önerileri</h2>
+    <div id="liste"></div>
+
+    <!-- KAFE ÖNER FORMU (Supabase adımında veritabanına kaydedecek) -->
+    <section id="oner" class="oner">
+      <h2>Sen de bir kafe öner ✍️</h2>
+      <p class="ipucu">Önce aşağıdaki haritada kafenin yerine tıkla, sonra formu doldur.</p>
+      <div id="secim-haritasi"></div>
+      <p id="konum-bilgi" class="ipucu">📍 Henüz konum seçilmedi.</p>
+      <form id="oner-form">
+        <label>Kafenin adı
+          <input type="text" id="f-ad" required maxlength="60" placeholder="Ör. Köşedeki Kahveci">
+        </label>
+        <label>Türü
+          <select id="f-tur">
+            <option value="kafe">Kafe</option>
+            <option value="restoran">Restoran</option>
+            <option value="gezi">Gezi yeri</option>
+          </select>
+        </label>
+        <label>Puanın
+          <select id="f-puan">
+            <option value="5">★★★★★ Bayıldım</option>
+            <option value="4">★★★★☆ Çok iyi</option>
+            <option value="3">★★★☆☆ İdare eder</option>
+            <option value="2">★★☆☆☆ Pek değil</option>
+            <option value="1">★☆☆☆☆ Gitme</option>
+          </select>
+        </label>
+        <fieldset>
+          <legend>Nasıl bir yer? (birden fazla seçebilirsin)</legend>
+          <div id="f-etiketler" class="kutucuklar"></div>
+        </fieldset>
+        <label>Yorumun
+          <textarea id="f-yorum" required maxlength="300" rows="3" placeholder="Neden öneriyorsun? Ders çalışmaya uygun mu, fiyatlar nasıl?"></textarea>
+        </label>
+        <label>Takma adın
+          <input type="text" id="f-isim" maxlength="30" placeholder="Ör. kahvesever_26">
+        </label>
+        <button type="submit" class="dugme">Öneriyi gönder</button>
+        <p id="form-mesaj" class="ipucu"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>Fark Eder! · Eskişehir · 2026</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Supabase kütüphanesi ve ayarlar -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
